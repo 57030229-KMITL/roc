@@ -1,0 +1,17 @@
+{
+  "name": "photo-booth-app",
+  "version": "1.0.0",
+  "description": "A simple photo booth application that uploads to Google Drive.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "googleapis": "^137.1.0",
+    "multer": "^1.4.5-lts.1",
+    "open": "^8.4.0"
+  },
+  "author": "Gemini",
+  "license": "MIT"
+}

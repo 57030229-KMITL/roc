@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Booth</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Photo Booth</h1>
+        <div class="booth">
+            <video id="video" autoplay></video>
+            <canvas id="canvas"></canvas>
+        </div>
+        <button id="capture-btn">Take Picture</button>
+        <div id="qr-code-container" class="qr-code-container">
+            <h2>Your QR Code</h2>
+            <div id="qrcode"></div>
+            <a id="download-link" href="#" download="photobooth-capture.png" style="display:none;">Download Photo</a>
+        </div>
+    </div>
+    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

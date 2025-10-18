@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rise of Capital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ======== TOOLTIP STYLES ======== */
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+    width: 100%; /* ทำให้ container กว้างเท่าปุ่ม */
+}
+
+.tooltip-text {
+    visibility: hidden;
+    width: 250px;
+    background-color: #2d3748; /* Dark Gray */
+    color: #fff;
+    text-align: left;
+    border-radius: 6px;
+    padding: 8px 12px;
+    position: absolute;
+    z-index: 10;
+    bottom: 110%; /* ตำแหน่งด้านบนของปุ่ม */
+    left: 50%;
+    margin-left: -125px; /* จัดให้อยู่กึ่งกลาง */
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* ลูกศรชี้ลง */
+.tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #2d3748 transparent transparent transparent;
+}
+
+.tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .dashboard-stat {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s;
+        }
+        .dashboard-stat:hover {
+            transform: translateY(-2px);
+        }
+        .main-button {
+            background-color: #10b981; /* Emerald 500 */
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+        .main-button:hover {
+            background-color: #059669; /* Emerald 600 */
+        }
+        .tab-button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .tab-button.active {
+            background-color: #1d4ed8; /* Blue 700 */
+            color: white;
+        }
+        .tab-button:not(.active) {
+            background-color: white;
+            color: #374151; /* Gray 700 */
+        }
+         .tab-button:not(.active):hover {
+            background-color: #eff6ff; /* Blue 50 */
+            border-color: #1d4ed8;
+         }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .stock-chart {
+            width: 100%;
+            height: 50px;
+            background-color: #f9fafb;
+            border-radius: 4px;
+        }
+        #notificationLog {
+            scroll-behavior: smooth;
+        }
+        #notificationLog > div {
+            transition: opacity 0.5s ease;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal.opacity-100 .modal-content {
+             transform: scale(1);
+        }
+        .price-up { color: #16a34a; } /* Green 600 */
+        .price-down { color: #dc2626; } /* Red 600 */
+        .tab-button-bank {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-button-bank.active {
+            border-bottom-color: #1d4ed8; /* Blue 700 */
+            color: #1d4ed8;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Lightweight stubs to avoid "function not defined" errors for inline onclicks
+         These queue calls until the real implementations are loaded by the legacy bootstrap. -->
+    <script>
+        (function(){
+            window.__deferredCalls = window.__deferredCalls || [];
+
+            function makeStub(name) {
+                if (typeof window[name] === 'function') return;
+                var stub = function() {
+                    var args = Array.prototype.slice.call(arguments);
+                    window.__deferredCalls.push({ name: name, args: args, context: this });
+                    console.warn('Deferred call to', name, args);
+                };
+                // mark as proxy so bootstrap can detect it
+                try { stub.__isProxy = true; } catch (e) {}
+                window[name] = stub;
+            }
+
+            // Add stubs for commonly used inline handlers. Add more names here if needed.
+            makeStub('selectBusiness');
+            makeStub('devAddCash');
+            makeStub('devSetCashAmount');
+            makeStub('devAddBudget');
+            makeStub('devAddDays');
+            makeStub('devAddSkill');
+            makeStub('devGrantEducation');
+            makeStub('devForcePromotion');
+            makeStub('devSetEconomy');
+            makeStub('devMaxAllSkills');
+
+            // Auto-scan the document for inline onclick handlers and stub any referenced function names.
+            // This covers dynamically-generated inline attributes and reduces missing-name ReferenceErrors
+            // until the legacy bootstrap has had a chance to load the real implementations.
+            document.addEventListener('DOMContentLoaded', function() {
+                try {
+                    var seen = new Set();
+                    document.querySelectorAll('[onclick]').forEach(function(el) {
+                        var v = el.getAttribute('onclick');
+                        if (!v) return;
+                        // match identifiers before a parenthesis, e.g. foo( or foo (
+                        var re = /([A-Za-z_$][\w$]*)\s*\(/g;
+                        var m;
+                        while ((m = re.exec(v)) !== null) {
+                            seen.add(m[1]);
+                        }
+                    });
+                    seen.forEach(function(name) { try { makeStub(name); } catch (e) {} });
+                } catch (e) {
+                    // defensive: if DOM traversal fails, don't break page
+                    console.warn('Inline-onclick stub scan failed', e);
+                }
+            });
+        })();
+    </script>
+
+    <div class="container mx-auto p-4 md:p-6 max-w-7xl relative">
+        <header class="mb-6 text-center">
+            <h1 class="text-4xl font-bold text-gray-800">Rise of Capital</h1>
+            <p class="text-lg text-gray-500">จากศูนย์สู่มหาเศรษฐี</p>
+            <div class="absolute top-4 right-4 flex gap-2">
+                <button id="saveBtn" class="bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600 shadow-md">บันทึกเกม</button>
+                <button id="loadBtn" class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 shadow-md">โหลดเกม</button>
+                <button id="restartBtn" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600 shadow-md">เริ่มเกมใหม่</button>
+                <button id="devModeBtn" class="bg-yellow-500 text-gray-800 px-3 py-1 rounded text-sm hover:bg-yellow-600 shadow-md">Dev</button>
+            </div>
+        </header>
+
+        <div class="space-y-4 mb-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="dashboard-stat">
+                    <h3 class="text-sm font-medium text-gray-500">เงินสด</h3>
+                    <p class="text-2xl font-semibold text-green-600">฿<span id="cashValue">0</span></p>
+                </div>
+                <div class="dashboard-stat">
+                    <h3 class="text-sm font-medium text-gray-500">ความมั่งคั่งสุทธิ</h3>
+                    <p class="text-2xl font-semibold text-blue-600">฿<span id="netWorthValue">0</span></p>
+                </div>
+                <div class="dashboard-stat md:col-start-3">
+                    <h3 class="text-sm font-medium text-gray-500">วันที่</h3>
+                    <p id="date" class="text-2xl font-semibold text-gray-700">ปีที่ 1, วันที่ 1</p>
+                    <p id="economyStatus" class="text-xs font-medium text-center mt-1 p-1 rounded">เศรษฐกิจ: ปกติ</p>
+                </div>
+                <div class="dashboard-stat">
+                    <h3 class="text-sm font-medium text-gray-500">หนี้สิน</h3>
+                    <p class="text-2xl font-semibold text-red-600">฿<span id="debtValue">0</span></p>
+                </div>
+                <div class="dashboard-stat">
+                    <h3 class="text-sm font-medium text-gray-500">ความสุข</h3>
+                    <p class="text-2xl font-semibold text-yellow-500"><span id="happinessValue">70</span>%</p>
+                </div>
+                <div class="dashboard-stat">
+                    <h3 class="text-sm font-medium text-gray-500">GDP</h3>
+                    <p class="text-2xl font-semibold text-purple-600">฿<span id="gdpValue">0</span></p>
+                </div>
+                
+            </div>
+        </div>
+        <div class="text-center mb-6">
+            <button id="nextDayBtn" class="main-button">ดำเนินชีวิตในวันถัดไป</button>
+        </div>
+
+        <div>
+            <div class="flex flex-wrap justify-center gap-2 mb-4">
+                <button class="tab-button active" data-tab="career">อาชีพ</button>
+                <button class="tab-button" data-tab="education">การศึกษา</button>
+                <button class="tab-button" data-tab="freelance">ฟรีแลนซ์</button>
+                <button class="tab-button" data-tab="investments">ตลาดทุน</button>
+                <button class="tab-button" data-tab="realEstate">อสังหาริมทรัพย์</button>
+                <button class="tab-button" data-tab="business">ธุรกิจ</button>
+                <button class="tab-button" data-tab="bank">ธนาคาร</button>
+                <button class="tab-button" data-tab="lifestyle">คุณภาพชีวิต</button>
+            </div>
+
+            <div class="card">
+                <div id="careerTab" class="tab-content">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        
+                        <div>
+                            <h2 class="text-2xl font-bold mb-4">สถานะปัจจุบัน</h2>
+                            <p><strong>อาชีพ:</strong> <span id="careerName">ว่างงาน</span></p>
+                            <p><strong>ตำแหน่ง:</strong> <span id="careerLevel">N/A</span></p>
+                            <p><strong>หน้าที่:</strong> <span id="careerDescription" class="text-sm text-gray-600">N/A</span></p>
+                            <p><strong>งบประมาณแผ่นดิน:</strong> <span id="governmentBudget" class="font-semibold text-purple-600">$0</span></p>
+                            <p><strong>เงินเดือน:</strong> <span id="careerSalary">$0 / วัน</span></p>
+                            <p><strong>ประสบการณ์:</strong> <span id="careerExperience">0 วัน</span></p>
+                            <div id="quitJobContainer" class="mt-2"></div>
+                            <div id="specialDutyContainer" class="mt-4"></div>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold mb-4">ตลาดงาน</h2>
+                            <div id="jobMarket" class="mt-4 grid grid-cols-2 gap-2"></div>
+                        </div>
+                    </div>
+                    <div id="redemptionContainer" class="mt-8"></div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+    <div>
+        <!--<h2 class="text-2xl font-bold mb-4">สถานะปัจจุบัน</h2> -->
+        <div id="quitJobContainer" class="mt-2"></div>
+        <div id="specialDutyContainer" class="mt-4"></div>
+        <div id="politicalActionsContainer" class="mt-6"></div>
+    </div>
+    <div>
+        </div>
+</div>
+
+            <div id="activePoliciesSummary" class="mt-4 p-4 bg-gray-50 border rounded-lg hidden">
+                <h3 class="text-lg font-bold mb-2">นโยบายที่รัฐบาลใช้อยู่</h3>
+                <div id="policiesListInCareerTab" class="text-sm space-y-1">
+                    </div>
+            </div>
+
+                <div id="educationTab" class="tab-content hidden">
+                    <div id="educationInProgress" class="text-center p-4 bg-blue-100 rounded-lg mb-6 hidden"></div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-4">สถานะการศึกษาและทักษะ</h2>
+                            <p><strong>วุฒิการศึกษา:</strong> <span id="educationStatus">ไม่มี</span></p>
+                            <h3 class="font-bold mb-2 mt-4">ทักษะ</h3>
+                            <div class="grid grid-cols-2 gap-x-4 text-sm">
+                                <p><strong>การเงิน:</strong> <span id="skillFinance">0</span></p>
+                                <p><strong>การตลาด:</strong> <span id="skillMarketing">0</span></p>
+                                <p><strong>ภาวะผู้นำ:</strong> <span id="skillLeadership">0</span></p>
+                                <p><strong>โปรแกรมมิ่ง:</strong> <span id="skillProgramming">0</span></p>
+                                <p><strong>การเจรจา:</strong> <span id="skillNegotiation">0</span></p>
+                                <p><strong>การวิจัย:</strong> <span id="skillResearch">0</span></p>
+                                <p><strong>ความคิดสร้างสรรค์:</strong> <span id="skillCreativity">0</span></p>
+                                <p><strong>ตรรกะ:</strong> <span id="skillLogic">0</span></p>
+                                <p><strong>ช่าง/กลไก:</strong> <span id="skillMechanics">0</span></p>
+                                <p><strong>เสน่ห์:</strong> <span id="skillCharisma">0</span></p>
+                                <p><strong>การเขียน:</strong> <span id="skillWriting">0</span></p>
+                                <p><strong>ศิลปะ:</strong> <span id="skillArt">0</span></p>
+                                <p><strong>วิทยาศาสตร์:</strong> <span id="skillScience">0</span></p>
+                                <p><strong>การทำอาหาร:</strong> <span id="skillCooking">0</span></p>
+                            </div>
+                            <div id="nextPromotionContainer" class="mt-4 p-3 bg-gray-100 rounded-lg"></div>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold mb-4">โรงเรียนบ้านท่ายาง (ประชาสรรค์)</h2>
+                            <div id="educationActions" class="space-y-4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="freelanceTab" class="tab-content hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold">งานฟรีแลนซ์</h2>
+                        <button id="toggleFreelanceBtn" class="bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-300">ซ่อน</button>
+                    </div>
+                    <div id="freelanceContainer">
+                        <p class="text-sm text-gray-500 mb-4">ทำงานเพื่อรับเงินทันที รายได้ขึ้นอยู่กับทักษะของคุณ (ทำแล้วเสียความสุขเล็กน้อย)</p>
+                        <div id="freelanceMarket" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+
+                <div id="investmentsTab" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold mb-4">ตลาดหุ้น</h2>
+                    <div id="stockMarket" class="grid md:grid-cols-2 gap-6 max-h-[70vh] overflow-y-auto pr-2"></div>
+                </div>
+
+                <div id="realEstateTab" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold mb-4">ตลาดอสังหาริมทรัพย์</h2>
+                    <p class="text-sm text-gray-500 mb-4">ซื้อเพื่อเก็บค่าเช่ารายเดือน หรือเก็งกำไรจากการเปลี่ยนแปลงของราคา</p>
+                    <div id="realEstateMarket" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-2"></div>
+                </div>
+
+                <div id="businessTab" class="tab-content hidden"></div>
+                
+                <div id="bankTab" class="tab-content hidden"></div>
+                
+                <div id="lifestyleTab" class="tab-content hidden"></div>
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <h2 class="text-xl font-bold mb-2">ประวัติเหตุการณ์</h2>
+            <div id="notificationLog" class="card h-40 overflow-y-auto bg-gray-50 space-y-2 p-4 flex flex-col-reverse">
+                <p class="text-gray-400 text-center m-auto">ยังไม่มีเหตุการณ์เกิดขึ้น</p>
+            </div>
+        </div>
+        <div id="governmentFinanceSummary" class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg hidden">
+            <h3 class="text-lg font-bold mb-3">สรุปการคลัง (รายวัน)</h3>
+
+            <div class="grid grid-cols-5 gap-4 text-center text-sm mb-4 border-b pb-2 border-yellow-300">
+                <p>รายรับ: <span id="govSummaryRevenue" class="font-semibold text-green-700 block text-lg">$0</span></p>
+                <p>รายจ่าย: <span id="govSummaryExpenses" class="font-semibold text-red-700 block text-lg">$0</span></p>
+                <p>คงเหลือ: <span id="govSummaryNet" class="font-semibold block text-lg">$0</span></p>
+                <p>หนี้สาธารณะ: <span id="govSummaryDebt" class="font-semibold text-red-700 block text-lg">$0</span></p>
+                <p>อัตราภาษี: <span id="govSummaryTaxRate" class="font-semibold block text-lg">0%</span></p>
+
+            </div>
+                
+
+            <div class="grid grid-cols-4 gap-4 text-center text-sm mb-4 border-b pb-2 border-yellow-300">
+                <div>
+                    <p class="text-xs text-gray-600">GDP ปัจจุบัน</p>
+                    <p id="govSummaryGdp" class="font-bold text-sm">$0</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-600">อัตราเติบโต GDP (รายวัน)</p>
+                    <p id="govSummaryGdpGrowth" class="font-bold text-sm">0.00%</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-600">ความพึงพอใจประชาชน</p>
+                    <p id="govSummaryOpinion" class="font-bold text-sm">0%</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-600">เลือกตั้งในอีก</p>
+                    <p id="govSummaryElectionDays" class="font-bold text-sm">0 วัน</p>
+                </div>
+            </div>
+            <div id="activeBuffsContainer" class="mt-4"></div>
+                <div id="deputyPmManagementContainer" class="mt-8 hidden"></div>
+                <div id="cabinetManagementContainer" class="mt-8 hidden"></div>
+                <div id="activePoliciesInSummary"></div>
+
+            <div id="deputyPmManagementContainer" class="mt-8 hidden"></div> 
+            <div id="cabinetManagementContainer" class="mt-8 hidden"></div>
+            
+            
+            <div id="activePoliciesInSummary">
+                </div>
+</div>
+    </div>
+
+    
+    
+    <div id="promotionModal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 opacity-0 pointer-events-none z-50">
+        <div class="modal-content card max-w-md w-full text-center">
+            <h2 class="text-3xl font-bold mb-2 text-green-600">ยินดีด้วย!</h2>
+            <p id="promotionDescription" class="text-gray-700 mb-6"></p>
+            <button id="closePromotionBtn" class="main-button w-full bg-blue-600 hover:bg-blue-700">สุดยอดไปเลย!</button>
+        </div>
+    </div>
+
+    <div id="gameOverModal" class="modal fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 opacity-0 pointer-events-none z-50">
+        <div class="modal-content card max-w-md w-full text-center">
+            <h2 id="gameOverTitle" class="text-3xl font-bold mb-2 text-red-600"></h2>
+            <p id="gameOverDescription" class="text-gray-700 mb-6"></p>
+            <button id="restartGameBtn" class="main-button w-full bg-blue-600 hover:bg-blue-700">เริ่มเกมใหม่</button>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 opacity-0 pointer-events-none z-50">
+        <div class="modal-content card max-w-md w-full text-center">
+            <p id="confirmMessage" class="text-gray-700 mb-6 font-semibold"></p>
+            <div class="flex gap-4">
+                <button id="confirmYesBtn" class="main-button w-full bg-red-600 hover:bg-red-700">ยืนยัน</button>
+                <button id="confirmNoBtn" class="main-button w-full bg-gray-500 hover:bg-gray-600">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="choiceModal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 opacity-0 pointer-events-none z-50">
+        <div class="modal-content card max-w-lg w-full">
+            <h2 id="choiceTitle" class="text-2xl font-bold mb-4"></h2>
+            <p id="choiceDescription" class="text-gray-700 mb-6"></p>
+            <div id="choiceButtons" class="space-y-2"></div>
+            <button id="closeChoiceBtn" class="main-button w-full bg-gray-500 hover:bg-gray-600 mt-4">ยกเลิก</button>
+        </div>
+    </div>
+
+    <div id="budgetModal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 opacity-0 pointer-events-none z-50">
+    <div class="modal-content card max-w-2xl w-full">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold">ภาพรวมงบประมาณแผ่นดิน</h2>
+            <button id="closeBudgetBtn" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+        </div>
+        
+        <div class="text-center mb-4 p-2 bg-gray-100 rounded-lg border">
+            <p class="text-sm text-gray-600">อัตราการเติบโต GDP (รายวัน)</p>
+            <p id="gdpGrowthPercentage" class="text-xl font-bold">0.00%</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 text-center mb-6">
+            <div class="p-3 bg-green-50 rounded-lg">
+                <p class="text-sm text-gray-500">รายรับ/วัน (โดยประมาณ)</p>
+                <p id="budgetRevenue" class="text-lg font-semibold text-green-700">$0</p>
+            </div>
+            <div class="p-3 bg-red-50 rounded-lg">
+                <p class="text-sm text-gray-500">รายจ่าย/วัน</p>
+                <p id="budgetExpenses" class="text-lg font-semibold text-red-700">$0</p>
+            </div>
+            <div id="budgetNetContainer" class="p-3 rounded-lg">
+                <p class="text-sm text-gray-500">คงเหลือสุทธิ/วัน</p>
+                <p id="budgetNet" class="text-lg font-semibold">$0</p>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="font-bold mb-2">รายละเอียดรายจ่ายต่อเนื่อง</h3>
+            <div id="budgetExpenseDetails" class="space-y-2 max-h-60 overflow-y-auto p-3 bg-gray-50 rounded-lg">
+                </div>
+        </div>
+    </div>
+</div>
+
+    <div id="devPanel" class="hidden fixed bottom-4 right-4 bg-gray-800 text-white p-4 rounded-lg shadow-2xl w-72 z-[100]">
+    <h3 class="text-lg font-bold text-yellow-400 mb-3 text-center">โหมดผู้พัฒนา</h3>
+    <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
+        <div>
+            <label for="devCashAmount" class="text-sm font-semibold">เพิ่มเงิน (ส่วนตัว)</label>
+            <div class="flex gap-2 mt-1">
+                <input type="number" id="devCashAmount" value="1000000" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm">
+                <button onclick="devAddCash()" class="bg-green-500 hover:bg-green-600 px-3 rounded text-sm shrink-0">เพิ่ม</button>
+            </div>
+        </div>
+
+        <div>
+            <label for="devSetCashAmount" class="text-sm font-semibold">ตั้งเงินสดเป็น</label>
+            <div class="flex gap-2 mt-1">
+                <input type="number" id="devSetCashAmount" value="1000000" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm">
+                <button onclick="devSetCashAmount()" class="bg-yellow-500 hover:bg-yellow-600 px-3 rounded text-sm shrink-0">ตั้งค่า</button>
+            </div>
+        </div>
+
+        <div>
+            <label for="devBudgetAmount" class="text-sm font-semibold">เพิ่มงบประมาณแผ่นดิน</label>
+            <div class="flex gap-2 mt-1">
+                <input type="number" id="devBudgetAmount" value="100000000" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm">
+                <button onclick="devAddBudget()" class="bg-teal-500 hover:bg-teal-600 px-3 rounded text-sm shrink-0">เพิ่ม</button>
+            </div>
+        </div>
+        <div>
+            <label for="devDaysAmount" class="text-sm font-semibold">ข้ามวัน</label>
+            <div class="flex gap-2 mt-1">
+                <input type="number" id="devDaysAmount" value="30" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm">
+                <button id="devSkipBtn" onclick="devAddDays()" class="bg-blue-500 hover:bg-blue-600 px-3 rounded text-sm shrink-0">ข้าม</button>
+            </div>
+        </div>
+        <div>
+            <label for="devSkillSelect" class="text-sm font-semibold">เพิ่มทักษะ</label>
+            <div class="grid grid-cols-2 gap-2 mt-1">
+                <select id="devSkillSelect" class="bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm"></select>
+                <input type="number" id="devSkillAmount" value="10" class="bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm">
+                <button onclick="devAddSkill()" class="col-span-2 bg-purple-500 hover:bg-purple-600 py-1 rounded text-sm">เพิ่มทักษะ</button>
+            </div>
+        </div>
+        <div>
+            <label for="devEducationSelect" class="text-sm font-semibold">รับวุฒิการศึกษา</label>
+            <div class="mt-1">
+                <select id="devEducationSelect" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm"></select>
+                <button onclick="devGrantEducation()" class="w-full mt-2 bg-indigo-500 hover:bg-indigo-600 py-1 rounded text-sm">รับวุฒิ</button>
+            </div>
+        </div>
+        <div>
+             <label class="text-sm font-semibold">บังคับเลื่อนตำแหน่ง</label>
+            <button onclick="devForcePromotion()" class="w-full mt-1 bg-red-500 hover:bg-red-600 py-1 rounded text-sm">เลื่อนตำแหน่ง</button>
+            <p class="text-xs text-gray-400 mt-1">หมายเหตุ: สำหรับสายงานที่มีทางเลือก จะเลือกเส้นทางแรกให้โดยอัตโนมัติ</p>
+        </div>
+        <div>
+            <label for="devEconomySelect" class="text-sm font-semibold">ปรับสถานะเศรษฐกิจ</label>
+            <div class="flex flex-col gap-2 mt-1">
+                <select id="devEconomySelect" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm">
+                    <option value="boom">รุ่งเรือง (Boom)</option>
+                    <option value="stable">ปกติ (Stable)</option>
+                    <option value="recession">ถดถอย (Recession)</option>
+                </select>
+                <button onclick="devSetEconomy()" class="w-full bg-teal-500 hover:bg-teal-600 py-1 rounded text-sm">ตั้งค่าเศรษฐกิจ</button>
+            </div>
+        </div>
+        <div>
+            <label class="text-sm font-semibold">อัปเกรดทักษะทั้งหมด</label>
+            <button onclick="devMaxAllSkills()" class="w-full mt-1 bg-orange-500 hover:bg-orange-600 py-1 rounded text-sm">อัปสกิลเต็มทุกอย่าง</button>
+        </div>
+    </div>
+</div>  
+
+    <!-- Legacy scripts are now bootstrapped from the ES module entry `src/bootstrap.js` -->
+    <script type="module" src="src/bootstrap.js"></script>
+    
+    </body>
+</html>
